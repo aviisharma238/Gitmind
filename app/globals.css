@@ -1,22 +1,24 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap');
 
 :root {
-  --bg-primary: #000000;
+  --bg-primary: #242834;
   --bg-secondary: rgba(255, 255, 255, 0.05);
   --bg-elevated: rgba(255, 255, 255, 0.1);
-  --border-color: transparent;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --color-accent-1: #B6FF00;
+  --color-accent-2: #7D53FF;
   --text-primary: #ffffff;
-  --text-secondary: #cfcfcf;
-  --text-muted: #8d8d8d;
-  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.03));
-  --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03));
-  --glass-border: transparent;
-  --focus-ring: rgba(255, 255, 255, 0.24);
-  --soft-glow: rgba(255, 255, 255, 0.2);
+  --text-secondary: #e0e0e0;
+  --text-muted: #9ba0aa;
+  --glass-bg: linear-gradient(135deg, rgba(36, 40, 52, 0.5), rgba(36, 40, 52, 0.2));
+  --glass-surface: linear-gradient(145deg, rgba(125, 83, 255, 0.15), rgba(182, 255, 0, 0.05));
+  --glass-border: rgba(182, 255, 0, 0.2);
+  --focus-ring: rgba(182, 255, 0, 0.4);
+  --soft-glow: rgba(125, 83, 255, 0.4);
   --radius-soft: 16px;
   --radius-curve: 24px;
   --radius-pill: 999px;
-  --glass-shadow: 0 18px 45px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  --glass-shadow: 0 18px 45px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 * {
@@ -50,14 +52,14 @@ body::after {
 
 body::before {
   background:
-    radial-gradient(circle at 10% 14%, rgba(255, 255, 255, 0.08), transparent 42%),
-    radial-gradient(circle at 92% 8%, rgba(255, 255, 255, 0.06), transparent 36%),
-    radial-gradient(circle at 55% 100%, rgba(255, 255, 255, 0.05), transparent 46%);
+    radial-gradient(circle at 10% 14%, rgba(182, 255, 0, 0.15), transparent 42%),
+    radial-gradient(circle at 92% 8%, rgba(125, 83, 255, 0.15), transparent 36%),
+    radial-gradient(circle at 55% 100%, rgba(182, 255, 0, 0.08), transparent 46%);
   animation: ambientShift 16s ease-in-out infinite alternate;
 }
 
 body::after {
-  background-image: linear-gradient(120deg, transparent 25%, rgba(255, 255, 255, 0.06) 50%, transparent 75%);
+  background-image: linear-gradient(120deg, transparent 25%, rgba(125, 83, 255, 0.08) 50%, transparent 75%);
   transform: translateX(-120%);
   animation: shimmerSweep 12s linear infinite;
 }
@@ -138,8 +140,9 @@ body::after {
 }
 
 .nav-link:hover {
-  color: var(--text-primary);
+  color: var(--color-accent-1);
   background: transparent;
+  text-shadow: 0 0 10px rgba(182, 255, 0, 0.4);
 }
 
 .nav-link.active {
@@ -245,7 +248,7 @@ body::after {
 .github-icon {
   width: clamp(60px, 15vw, 100px);
   height: clamp(60px, 15vw, 100px);
-  filter: drop-shadow(0 0 42px rgba(255, 255, 255, 0.22));
+  filter: drop-shadow(0 0 32px rgba(125, 83, 255, 0.6));
   animation: iconFloat 4s ease-in-out infinite;
 }
 
@@ -288,7 +291,11 @@ body::after {
 
 .title-highlight {
   display: block;
-  color: var(--text-primary);
+  background: linear-gradient(135deg, var(--color-accent-1), var(--color-accent-2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 0 20px rgba(182, 255, 0, 0.3));
 }
 
 .subtitle {
@@ -332,16 +339,18 @@ body::after {
 }
 
 .cta-primary {
-  background: var(--text-primary);
-  color: var(--bg-primary);
+  background: var(--color-accent-1);
+  color: #111;
   border: none;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.5);
 }
 
 .cta-primary:hover {
   transform: translateY(-2px);
   box-shadow: 
-    0 9px 34px rgba(255, 255, 255, 0.16),
-    0 0 0 1px rgba(255, 255, 255, 0.15);
+    0 9px 34px rgba(182, 255, 0, 0.3),
+    0 0 0 1px rgba(182, 255, 0, 0.5);
 }
 
 .cta-primary::before {
@@ -373,13 +382,14 @@ body::after {
   display: flex;
   gap: clamp(1rem, 4vw, 2rem);
   padding: clamp(1rem, 3vw, 1.5rem) clamp(1.25rem, 5vw, 2.5rem);
-  background: var(--glass-bg);
-  border: none;
+  background: rgba(36, 40, 52, 0.6);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-curve);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   flex-wrap: wrap;
   justify-content: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
 .feature {

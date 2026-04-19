@@ -1,6 +1,9 @@
 "use client";
 import { useState, useEffect, useRef } from 'react'
 import Link from "next/link"
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+import { useSpeechRecognition } from "../../hooks/useSpeechRecognition"
 
 
 const GITHUB_AGENT_REPO_OWNER = 'AnubhavChaturvedi-GitHub'
@@ -704,6 +707,13 @@ const Chat = () => {
 
   const [messages, setMessages] = useState(() => initialSessionState.messages)
   const [input, setInput] = useState('')
+  const { isListening, toggleListening, isSupported } = useSpeechRecognition({
+    onResult: (result) => {
+      if (result.isFinal) {
+        setInput((prev) => prev + (prev.length > 0 ? ' ' : '') + result.text)
+      }
+    }
+  })
   const [isLoading, setIsLoading] = useState(false)
   const [mousePosition, setMousePosition] = useState({ x: 50, y: 50 })
   const [hasGroqKey, setHasGroqKey] = useState(false)
@@ -2459,7 +2469,7 @@ const Chat = () => {
           <Message key={idx} role={msg.role} content={msg.content} status={msg.status} userAvatar={userAvatar} />
         ))}
         <div ref={messagesEndRef} />
-      </div>
+        </div>
 
       <div className="chat-input-container">
         {uploadedFiles.length > 0 && (
@@ -2584,6 +2594,22 @@ const Chat = () => {
                 </svg>
               )}
             </button>
+            {isSupported && (
+              <button
+                type="button"
+                className={`upload-btn ${isListening ? 'listening' : ''}`}
+                onClick={toggleListening}
+                title="Use Voice Command"
+                style={isListening ? { color: 'red' } : {}}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                    <line x1="12" y1="19" x2="12" y2="23"/>
+                    <line x1="8" y1="23" x2="16" y2="23"/>
+                  </svg>
+              </button>
+            )}
             <textarea
               ref={chatInputRef}
               value={input}
