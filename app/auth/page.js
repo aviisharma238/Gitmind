@@ -19,6 +19,7 @@ export default function AuthPage() {
   const [saved, setSaved] = useState(false);
   const [user, setUser] = useState(null);
   const [loadingUser, setLoadingUser] = useState(true);
+  const [isDirty, setIsDirty] = useState(false);
 
   // Simple Base64 "encryption" - production apps should use actual encryption!
   const encodeToken = (str) => typeof window !== 'undefined' ? btoa(str) : '';
@@ -38,7 +39,8 @@ export default function AuthPage() {
         try {
           const docRef = doc(db, 'user_credentials', currentUser.uid);
           const docSnap = await getDoc(docRef);
-          if (docSnap.exists()) {
+          
+          if (docSnap.exists() && (docSnap.data().githubToken || docSnap.data().groqKey)) {
             const data = docSnap.data();
             let cloudGithub = data.githubToken ? decodeToken(data.githubToken) : '';
             let cloudGroq = data.groqKey ? decodeToken(data.groqKey) : '';
@@ -51,6 +53,16 @@ export default function AuthPage() {
             if (cloudGroq) {
               setGroqKey(cloudGroq);
               localStorage.setItem('groq_api_key', cloudGroq);
+            }
+            
+            // We just loaded from cloud, so it's not a dirty manual edit
+            setIsDirty(false);
+          } else {
+            // If cloud is empty, but we have local tokens, flag as dirty so it syncs up to the new account
+            const localGh = localStorage.getItem('github_token');
+            const localGroq = localStorage.getItem('groq_api_key');
+            if (localGh || localGroq) {
+              setIsDirty(true);
             }
           }
         } catch (error) {
@@ -98,15 +110,15 @@ export default function AuthPage() {
 
     // Debounce the save to prevent spamming the database
     const timeoutId = setTimeout(() => {
-      // Only attempt save if there are changes worth saving (e.g., initial load shouldn't trigger save unless typing)
-      // but for simplicity we rely on the debounce.
-      if (githubToken !== '' || groqKey !== '') {
+      // Only execute cloud saving if the user manually changed a token OR we need to sync local up to cloud
+      if (isDirty) {
         saveCredentials();
+        setIsDirty(false); // Reset dirty flag after saving
       }
     }, 1000);
 
     return () => clearTimeout(timeoutId);
-  }, [githubToken, groqKey, user, loadingUser]);
+  }, [githubToken, groqKey, user, loadingUser, isDirty]);
 
   const handleGoogleSignIn = async () => {
     try {
@@ -182,7 +194,7 @@ export default function AuthPage() {
             <input 
               type="password" 
               value={githubToken}
-              onChange={(e) => setGithubToken(e.target.value)}
+              onChange={(e) => { setGithubToken(e.target.value); setIsDirty(true); }}
               placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" 
               style={{ padding: '0.85rem', borderRadius: '8px', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--glass-border)', color: 'var(--color-accent-1)', outline: 'none', transition: 'border-color 0.2s', fontSize: '0.9rem' }}
               onFocus={e => e.target.style.borderColor = 'var(--color-accent-1)'}
@@ -199,7 +211,7 @@ export default function AuthPage() {
             <input 
               type="password" 
               value={groqKey}
-              onChange={(e) => setGroqKey(e.target.value)}
+              onChange={(e) => { setGroqKey(e.target.value); setIsDirty(true); }}
               placeholder="gsk_xxxxxxxxxxxxxxxxxxxx" 
               style={{ padding: '0.85rem', borderRadius: '8px', background: 'rgba(0,0,0,0.4)', border: '1px solid var(--glass-border)', color: 'var(--color-accent-2)', outline: 'none', transition: 'border-color 0.2s', fontSize: '0.9rem' }}
               onFocus={e => e.target.style.borderColor = 'var(--color-accent-2)'}
